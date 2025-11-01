@@ -1,0 +1,5 @@
+id,name_pl,name_en,name_ua,name_de,category,price,allergens_contains,allergens_may_contain,tags,desc_pl
+101,Margherita,Margherita,Маргарита,Margherita,Pizza,28,"gluten; mleko","-","wegetariańska","Sos pomidorowy, mozzarella, bazylia"
+102,Warzywna z piecem,Roasted Veg,Печені овочі,Gebratenes Gemüse,Main,36,"seler","orzechy","wegańska;bez_laktozy","Pieczone warzywa, zioła, oliwa"
+103,Rosół drobiowy,Chicken Broth,Курячий бульйон,Hühnerbrühe,Soup,19,"seler","jaja","bez_orzechów","Tradycyjny bulion z makaronem"
+104,Sałatka z orzechami,Nutty Salad,Салат з горіхами,Salat mit Nüssen,Salad,33,"orzechy","gluten","wegetariańska","Mix sałat, ser, orzechy włoskie"

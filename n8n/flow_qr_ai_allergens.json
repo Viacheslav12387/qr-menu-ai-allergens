@@ -1,0 +1,137 @@
+{
+  "name": "QR_AI_Allergens",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "qr-ai-allergens",
+        "httpMethod": "POST",
+        "responseMode": "onReceived",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        200,
+        300
+      ],
+      "id": "WebhookAllergens"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "sheetId": "={{$env.MENU_SPREADSHEET_ID}}",
+        "range": "={{$env.MENU_RANGE}}",
+        "options": {
+          "keyRow": 1
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 3,
+      "position": [
+        420,
+        300
+      ],
+      "id": "ReadMenu"
+    },
+    {
+      "parameters": {
+        "functionCode": "const lang = $json.lang || 'PL';\\nconst question = $json.question || '';\\nconst rows = items[0].json;\\nconst list = Array.isArray(rows) ? rows : [rows];\\nconst data = list.map(r => ({ id: r.id, name_pl: r.name_pl, name_en: r.name_en, name_ua: r.name_ua, name_de: r.name_de, allergens_contains: r.allergens_contains || '', allergens_may_contain: r.allergens_may_contain || '', tags: r.tags || '', desc_pl: r.desc_pl || '' }));\\nreturn [{ json: { lang, question, menu: data } }];"
+      },
+      "type": "n8n-nodes-base.function",
+      "typeVersion": 2,
+      "position": [
+        640,
+        300
+      ],
+      "id": "BuildContext"
+    },
+    {
+      "parameters": {
+        "mode": "chat",
+        "systemMessage": "={{$json.lang === 'PL' ? $env.PROMPT_PL : $json.lang === 'EN' ? $env.PROMPT_EN : $json.lang === 'UA' ? $env.PROMPT_UA : $env.PROMPT_DE}}",
+        "messages": "={{[{role:'user', content:`Pytanie: ${$json.question}\\nMENU(JSON): ${JSON.stringify($json.menu).slice(0,15000)}`}]}}",
+        "temperature": 0.2,
+        "model": "gpt-4o-mini"
+      },
+      "type": "n8n-nodes-base.openAIAssistant",
+      "typeVersion": 1,
+      "position": [
+        860,
+        300
+      ],
+      "id": "AIAnswer",
+      "credentials": {
+        "openAiApi": {
+          "id": "openai_cred_id_placeholder"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "responseBody": "={{ {answer: $json.choices?.[0]?.message?.content || $json.data || 'Brak danych, zapytaj obsługę.'} }}",
+        "responseCode": 200
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        300
+      ],
+      "id": "Respond"
+    }
+  ],
+  "connections": {
+    "WebhookAllergens": {
+      "main": [
+        [
+          {
+            "node": "ReadMenu",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "ReadMenu": {
+      "main": [
+        [
+          {
+            "node": "BuildContext",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "BuildContext": {
+      "main": [
+        [
+          {
+            "node": "AIAnswer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AIAnswer": {
+      "main": [
+        [
+          {
+            "node": "Respond",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "meta": {
+    "templateCreds": [
+      "openAiApi",
+      "googleApi"
+    ]
+  }
+}
